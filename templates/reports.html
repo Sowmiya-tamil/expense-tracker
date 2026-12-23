@@ -1,0 +1,186 @@
+{% extends "base.html" %}
+{% block title %}Monthly Reports{% endblock %}
+
+{% block content %}
+<div id="chartsPageMeta" data-month="{{ selected_month }}"></div>
+
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Monthly Reports</h1>
+        <p class="page-subtitle">Detailed financial summary for {{ selected_month | month_full }}</p>
+    </div>
+
+    <form method="GET" action="{{ url_for('reports') }}" class="d-flex align-items-center gap-2">
+        <label for="reportMonth" class="form-label mb-0 small text-muted">Month:</label>
+        <input type="month" id="reportMonth" name="month" class="form-control form-control-sm" value="{{ selected_month }}">
+        <button type="submit" class="btn btn-purple btn-sm px-3">Load</button>
+    </form>
+</div>
+
+<!-- Monthly Summary Cards -->
+<div class="row g-3 mb-4">
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="summary-card accent-green">
+            <div>
+                <div class="summary-label">Monthly Income</div>
+                <div class="summary-value text-success">{{ monthly_income | inr }}</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="summary-card accent-red">
+            <div>
+                <div class="summary-label">Monthly Expenses</div>
+                <div class="summary-value text-danger">{{ monthly_expenses | inr }}</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="summary-card accent-purple">
+            <div>
+                <div class="summary-label">Net Savings</div>
+                <div class="summary-value {% if monthly_savings < 0 %}text-danger{% else %}text-dark{% endif %}">
+                    {{ monthly_savings | inr }}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="summary-card accent-amber">
+            <div>
+                <div class="summary-label">Transactions</div>
+                <div class="summary-value">{{ monthly_transactions | length }}</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Charts Section -->
+<div class="row g-4 mb-4">
+    <div class="col-12 col-lg-5">
+        <div class="panel-card">
+            <h2 class="panel-title mb-3">Category Expenses ({{ selected_month | month_label }})</h2>
+            <div class="chart-container-pie">
+                <canvas id="categoryPieChart"></canvas>
+                <div id="pieEmptyState" class="chart-empty">
+                    <p class="fw-semibold mb-1">No expenses in {{ selected_month | month_full }}</p>
+                    <small>Add an expense for this month to view the chart.</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-lg-7">
+        <div class="panel-card">
+            <h2 class="panel-title mb-3">Category Breakdown Table</h2>
+            {% if category_breakdown %}
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th>Category</th>
+                                <th class="text-end">Amount Spent</th>
+                                <th class="text-end">Share</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in category_breakdown %}
+                                <tr>
+                                    <td><span class="badge-category">{{ item.category }}</span></td>
+                                    <td class="text-end amount-expense">{{ item.total | inr }}</td>
+                                    <td class="text-end">{{ item.percentage }}%</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="empty-state">
+                    <p class="mb-0">No expense categories recorded for {{ selected_month | month_full }}.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Monthly Comparison & Trend Charts -->
+<div class="row g-4 mb-4">
+    <div class="col-12 col-lg-6">
+        <div class="panel-card">
+            <h2 class="panel-title mb-3">Monthly Income vs Expense</h2>
+            <div class="chart-container">
+                <canvas id="incomeExpenseBarChart"></canvas>
+                <div id="barEmptyState" class="chart-empty">
+                    <p class="fw-semibold mb-1">No data available yet</p>
+                    <small>Add transactions to compare months.</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-lg-6">
+        <div class="panel-card">
+            <h2 class="panel-title mb-3">Monthly Expense Trend</h2>
+            <div class="chart-container">
+                <canvas id="expenseTrendLineChart"></canvas>
+                <div id="lineEmptyState" class="chart-empty">
+                    <p class="fw-semibold mb-1">No trend data yet</p>
+                    <small>Add expenses across months to view the trend line.</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Monthly Transactions List -->
+<div class="panel-card">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="panel-title">Transactions in {{ selected_month | month_full }}</h2>
+        <a href="{{ url_for('transactions', month=selected_month) }}" class="btn btn-soft-purple btn-sm">Open in History</a>
+    </div>
+
+    {% if monthly_transactions %}
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th>Title</th>
+                        <th>Type</th>
+                        <th>Category</th>
+                        <th>Payment Method</th>
+                        <th>Date</th>
+                        <th class="text-end">Amount</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for txn in monthly_transactions %}
+                        <tr>
+                            <td class="fw-medium">{{ txn.title }}</td>
+                            <td>
+                                {% if txn.type == 'income' %}
+                                    <span class="badge-income">Income</span>
+                                {% else %}
+                                    <span class="badge-expense">Expense</span>
+                                {% endif %}
+                            </td>
+                            <td><span class="badge-category">{{ txn.category }}</span></td>
+                            <td class="text-muted">{{ txn.payment_method if txn.payment_method else '—' }}</td>
+                            <td class="text-muted">{{ txn.date }}</td>
+                            <td class="text-end {% if txn.type == 'income' %}amount-income{% else %}amount-expense{% endif %}">
+                                {% if txn.type == 'income' %}+{% else %}-{% endif %}{{ txn.amount | inr }}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <p class="mb-0">No transactions recorded for {{ selected_month | month_full }}.</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

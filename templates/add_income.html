@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}Add Income{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Add Income</h1>
+        <p class="page-subtitle">Record salary, pocket money, freelancing, or other income in INR (₹)</p>
+    </div>
+    <a href="{{ url_for('transactions') }}" class="btn btn-soft-purple px-3">View Transactions</a>
+</div>
+
+<div class="panel-card form-card">
+    <form method="POST" action="{{ url_for('add_income') }}">
+        <div class="row g-3">
+            <div class="col-12">
+                <label for="title" class="form-label">Income Title <span class="text-danger">*</span></label>
+                <input
+                    type="text"
+                    class="form-control"
+                    id="title"
+                    name="title"
+                    placeholder="e.g., Monthly Pocket Money, Internship Stipend"
+                    value="{{ form_data.get('title', '') }}"
+                    required>
+            </div>
+
+            <div class="col-12 col-md-6">
+                <label for="amount" class="form-label">Amount (₹) <span class="text-danger">*</span></label>
+                <input
+                    type="number"
+                    class="form-control"
+                    id="amount"
+                    name="amount"
+                    step="0.01"
+                    min="0.01"
+                    placeholder="e.g., 10000"
+                    value="{{ form_data.get('amount', '') }}"
+                    required>
+            </div>
+
+            <div class="col-12 col-md-6">
+                <label for="category" class="form-label">Income Category <span class="text-danger">*</span></label>
+                <select class="form-select" id="category" name="category" required>
+                    <option value="">-- Select Category --</option>
+                    {% for cat in categories %}
+                        <option value="{{ cat }}" {% if form_data.get('category') == cat %}selected{% endif %}>{{ cat }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="col-12 col-md-6">
+                <label for="date" class="form-label">Date <span class="text-danger">*</span></label>
+                <input
+                    type="date"
+                    class="form-control"
+                    id="date"
+                    name="date"
+                    value="{{ form_data.get('date', today) }}"
+                    required>
+            </div>
+
+            <div class="col-12">
+                <label for="description" class="form-label">Description (Optional)</label>
+                <textarea
+                    class="form-control"
+                    id="description"
+                    name="description"
+                    rows="3"
+                    placeholder="Add any extra notes about this income...">{{ form_data.get('description', '') }}</textarea>
+            </div>
+
+            <div class="col-12 d-flex flex-wrap gap-2 pt-2">
+                <button type="submit" class="btn btn-green px-4">Save Income</button>
+                <a href="{{ url_for('dashboard') }}" class="btn btn-outline-secondary px-4" style="border-radius: 10px;">Cancel</a>
+            </div>
+        </div>
+    </form>
+</div>
+{% endblock %}

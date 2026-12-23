@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block title %}Edit Transaction{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Edit {% if transaction.type == 'income' %}Income{% else %}Expense{% endif %}</h1>
+        <p class="page-subtitle">Update transaction details and save changes to SQLite</p>
+    </div>
+    <a href="{{ url_for('transactions') }}" class="btn btn-soft-purple px-3">Back to Transactions</a>
+</div>
+
+<div class="panel-card form-card">
+    <form method="POST" action="{{ url_for('edit_transaction', transaction_id=transaction.id) }}">
+        <div class="row g-3">
+            <div class="col-12">
+                <label class="form-label">Transaction Type</label>
+                <div>
+                    {% if transaction.type == 'income' %}
+                        <span class="badge-income">Income</span>
+                    {% else %}
+                        <span class="badge-expense">Expense</span>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="col-12">
+                <label for="title" class="form-label">Title <span class="text-danger">*</span></label>
+                <input
+                    type="text"
+                    class="form-control"
+                    id="title"
+                    name="title"
+                    value="{{ transaction.title }}"
+                    required>
+            </div>
+
+            <div class="col-12 col-md-6">
+                <label for="amount" class="form-label">Amount (₹) <span class="text-danger">*</span></label>
+                <input
+                    type="number"
+                    class="form-control"
+                    id="amount"
+                    name="amount"
+                    step="0.01"
+                    min="0.01"
+                    value="{{ transaction.amount }}"
+                    required>
+            </div>
+
+            <div class="col-12 col-md-6">
+                <label for="category" class="form-label">Category <span class="text-danger">*</span></label>
+                <select class="form-select" id="category" name="category" required>
+                    {% for cat in categories %}
+                        <option value="{{ cat }}" {% if transaction.category == cat %}selected{% endif %}>{{ cat }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="col-12 col-md-6">
+                <label for="date" class="form-label">Date <span class="text-danger">*</span></label>
+                <input
+                    type="date"
+                    class="form-control"
+                    id="date"
+                    name="date"
+                    value="{{ transaction.date }}"
+                    required>
+            </div>
+
+            {% if transaction.type == 'expense' %}
+                <div class="col-12 col-md-6">
+                    <label for="payment_method" class="form-label">Payment Method <span class="text-danger">*</span></label>
+                    <select class="form-select" id="payment_method" name="payment_method" required>
+                        {% for method in payment_methods %}
+                            <option value="{{ method }}" {% if transaction.payment_method == method %}selected{% endif %}>{{ method }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            {% endif %}
+
+            <div class="col-12">
+                <label for="description" class="form-label">Description (Optional)</label>
+                <textarea
+                    class="form-control"
+                    id="description"
+                    name="description"
+                    rows="3">{{ transaction.description or '' }}</textarea>
+            </div>
+
+            <div class="col-12 d-flex flex-wrap gap-2 pt-2">
+                <button type="submit" class="btn {% if transaction.type == 'income' %}btn-green{% else %}btn-purple{% endif %} px-4">
+                    Update Transaction
+                </button>
+                <a href="{{ url_for('transactions') }}" class="btn btn-outline-secondary px-4" style="border-radius: 10px;">Cancel</a>
+            </div>
+        </div>
+    </form>
+</div>
+{% endblock %}

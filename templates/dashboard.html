@@ -1,0 +1,251 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<div id="chartsPageMeta" data-month=""></div>
+
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Financial Dashboard</h1>
+        <p class="page-subtitle">Real-time summary from your SQLite database • Budget view: {{ budget_info.month_label }}</p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <a href="{{ url_for('add_income') }}" class="btn btn-green px-3">+ Add Income</a>
+        <a href="{{ url_for('add_expense') }}" class="btn btn-purple px-3">+ Add Expense</a>
+    </div>
+</div>
+
+<!-- 1 to 4: Summary Cards -->
+<div class="row g-3 mb-4">
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="summary-card accent-green">
+            <div>
+                <div class="summary-label">Total Income</div>
+                <div class="summary-value text-success">{{ total_income | inr }}</div>
+            </div>
+            <div class="summary-icon icon-green">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 19V5M5 12l7-7 7 7"></path>
+                </svg>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="summary-card accent-red">
+            <div>
+                <div class="summary-label">Total Expenses</div>
+                <div class="summary-value text-danger">{{ total_expenses | inr }}</div>
+            </div>
+            <div class="summary-icon icon-red">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 5v14M19 12l-7 7-7-7"></path>
+                </svg>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="summary-card accent-purple">
+            <div>
+                <div class="summary-label">Available Balance</div>
+                <div class="summary-value {% if available_balance < 0 %}text-danger{% else %}text-dark{% endif %}">
+                    {{ available_balance | inr }}
+                </div>
+            </div>
+            <div class="summary-icon icon-purple">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="2" y="6" width="20" height="12" rx="2"></rect>
+                    <circle cx="12" cy="12" r="2"></circle>
+                </svg>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="summary-card accent-amber">
+            <div>
+                <div class="summary-label">Total Transactions</div>
+                <div class="summary-value">{{ total_transactions }}</div>
+            </div>
+            <div class="summary-icon icon-amber">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M8 6h13M8 12h13M8 18h13"></path>
+                    <path d="M3 6h.01M3 12h.01M3 18h.01"></path>
+                </svg>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 9: Monthly Budget Progress -->
+<div class="panel-card mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div>
+            <h2 class="panel-title">Monthly Budget Progress ({{ budget_info.month_label }})</h2>
+            <small class="text-muted">Track your monthly spending limit</small>
+        </div>
+        <a href="{{ url_for('budget', month=selected_month) }}" class="btn btn-soft-purple btn-sm px-3">
+            {% if budget_info.has_budget %}Update Budget{% else %}Set Monthly Budget{% endif %}
+        </a>
+    </div>
+
+    {% if budget_info.has_budget %}
+        {% if budget_info.status == 'exceeded' %}
+            <div class="alert alert-danger py-2 px-3 mb-3 rounded-3">
+                <strong>Budget Exceeded!</strong> You have spent {{ budget_info.spent | inr }}, which is over your budget of {{ budget_info.budget | inr }}.
+            </div>
+        {% elif budget_info.status == 'warning' %}
+            <div class="alert alert-warning py-2 px-3 mb-3 rounded-3">
+                <strong>Warning:</strong> You have used {{ budget_info.percentage }}% of your monthly budget. Spend carefully!
+            </div>
+        {% endif %}
+
+        <div class="progress budget-progress mb-3">
+            <div
+                class="progress-bar {% if budget_info.status == 'exceeded' %}progress-red{% elif budget_info.status == 'warning' %}progress-amber{% else %}progress-green{% endif %}"
+                role="progressbar"
+                style="width: {{ budget_info.bar_width }}%;"
+                aria-valuenow="{{ budget_info.percentage }}"
+                aria-valuemin="0"
+                aria-valuemax="100">
+            </div>
+        </div>
+
+        <div class="row g-3 text-center text-md-start">
+            <div class="col-6 col-md-3">
+                <div class="text-muted small">Monthly Budget</div>
+                <div class="fw-bold">{{ budget_info.budget | inr }}</div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="text-muted small">Amount Spent</div>
+                <div class="fw-bold text-danger">{{ budget_info.spent | inr }}</div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="text-muted small">Remaining Budget</div>
+                <div class="fw-bold {% if budget_info.remaining < 0 %}text-danger{% else %}text-success{% endif %}">
+                    {{ budget_info.remaining | inr }}
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="text-muted small">Percentage Used</div>
+                <div class="fw-bold">{{ budget_info.percentage }}%</div>
+            </div>
+        </div>
+    {% else %}
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 py-2">
+            <p class="mb-0 text-muted">
+                No budget set for <strong>{{ budget_info.month_label }}</strong> yet.
+                Spent this month: <strong>{{ budget_info.spent | inr }}</strong>.
+            </p>
+        </div>
+    {% endif %}
+</div>
+
+<!-- 5 & 6: Line Chart (Monthly Expense Trend) and Bar Chart (Income vs Expense) -->
+<div class="row g-4 mb-4">
+    <div class="col-12 col-lg-6">
+        <div class="panel-card">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2 class="panel-title">Monthly Expense Trend</h2>
+                <span class="badge-category">Line Chart</span>
+            </div>
+            <div class="chart-container">
+                <canvas id="expenseTrendLineChart"></canvas>
+                <div id="lineEmptyState" class="chart-empty">
+                    <p class="fw-semibold mb-1">No expense trend data yet</p>
+                    <small>Add expenses to see your monthly spending trend.</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-lg-6">
+        <div class="panel-card">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2 class="panel-title">Income vs Expense Comparison</h2>
+                <span class="badge-category">Bar Chart</span>
+            </div>
+            <div class="chart-container">
+                <canvas id="incomeExpenseBarChart"></canvas>
+                <div id="barEmptyState" class="chart-empty">
+                    <p class="fw-semibold mb-1">No comparison data yet</p>
+                    <small>Add income and expense records to compare monthly totals.</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 7 & 8: Category Pie Chart and Recent Transactions -->
+<div class="row g-4">
+    <div class="col-12 col-lg-5">
+        <div class="panel-card">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2 class="panel-title">Category-wise Expenses</h2>
+                <span class="badge-category">Pie Chart</span>
+            </div>
+            <div class="chart-container-pie">
+                <canvas id="categoryPieChart"></canvas>
+                <div id="pieEmptyState" class="chart-empty">
+                    <p class="fw-semibold mb-1">No expenses recorded yet</p>
+                    <small>Add your first expense to see the category breakdown.</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-lg-7">
+        <div class="panel-card">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2 class="panel-title">Recent Transactions</h2>
+                <a href="{{ url_for('transactions') }}" class="btn btn-soft-purple btn-sm px-3">View All</a>
+            </div>
+
+            {% if recent_transactions %}
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th>Title</th>
+                                <th>Type</th>
+                                <th>Category</th>
+                                <th>Date</th>
+                                <th class="text-end">Amount</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for txn in recent_transactions %}
+                                <tr>
+                                    <td class="fw-medium">{{ txn.title }}</td>
+                                    <td>
+                                        {% if txn.type == 'income' %}
+                                            <span class="badge-income">Income</span>
+                                        {% else %}
+                                            <span class="badge-expense">Expense</span>
+                                        {% endif %}
+                                    </td>
+                                    <td><span class="badge-category">{{ txn.category }}</span></td>
+                                    <td class="text-muted">{{ txn.date }}</td>
+                                    <td class="text-end {% if txn.type == 'income' %}amount-income{% else %}amount-expense{% endif %}">
+                                        {% if txn.type == 'income' %}+{% else %}-{% endif %}{{ txn.amount | inr }}
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="empty-state">
+                    <p class="fw-semibold mb-1">No transactions yet</p>
+                    <p class="small mb-3">Start tracking by adding your first income or expense.</p>
+                    <div class="d-flex justify-content-center gap-2">
+                        <a href="{{ url_for('add_income') }}" class="btn btn-green btn-sm">Add Income</a>
+                        <a href="{{ url_for('add_expense') }}" class="btn btn-purple btn-sm">Add Expense</a>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

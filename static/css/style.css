@@ -1,0 +1,473 @@
+/* Personal Expense Tracker - India
+   Clean light theme with green and purple accents */
+
+:root {
+    --brand-purple: #6d28d9;
+    --brand-purple-dark: #5b21b6;
+    --brand-purple-light: #f3e8ff;
+    --brand-green: #16a34a;
+    --brand-green-dark: #15803d;
+    --brand-green-light: #dcfce7;
+    --brand-red: #dc2626;
+    --brand-red-light: #fee2e2;
+    --brand-amber: #d97706;
+    --brand-amber-light: #fef3c7;
+    --bg-main: #f4f6fb;
+    --card-bg: #ffffff;
+    --text-main: #1f2937;
+    --text-muted: #6b7280;
+    --border-color: #e5e7eb;
+    --sidebar-width: 255px;
+}
+
+body {
+    background-color: var(--bg-main);
+    color: var(--text-main);
+    font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+    min-height: 100vh;
+}
+
+/* -------------------- Layout & Sidebar -------------------- */
+
+.app-wrapper {
+    display: flex;
+    min-height: 100vh;
+}
+
+.sidebar {
+    width: var(--sidebar-width);
+    background: var(--card-bg);
+    border-right: 1px solid var(--border-color);
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 1.25rem 1rem;
+    z-index: 1020;
+}
+
+.brand-box {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.5rem 0.5rem 1.25rem;
+    border-bottom: 1px solid var(--border-color);
+    margin-bottom: 1rem;
+    text-decoration: none;
+    color: var(--text-main);
+}
+
+.brand-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--brand-purple), var(--brand-green));
+    color: #fff;
+    font-weight: 700;
+    font-size: 1.25rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.brand-title {
+    font-weight: 700;
+    font-size: 1rem;
+    line-height: 1.2;
+}
+
+.brand-subtitle {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+}
+
+.sidebar-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    flex-grow: 1;
+}
+
+.nav-link-item {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.7rem 0.9rem;
+    border-radius: 10px;
+    color: #4b5563;
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.94rem;
+    transition: all 0.2s ease;
+}
+
+.nav-link-item svg {
+    width: 19px;
+    height: 19px;
+    flex-shrink: 0;
+}
+
+.nav-link-item:hover {
+    background-color: var(--brand-purple-light);
+    color: var(--brand-purple);
+}
+
+.nav-link-item.active {
+    background: linear-gradient(135deg, var(--brand-purple), #7c3aed);
+    color: #ffffff;
+    box-shadow: 0 6px 14px rgba(109, 40, 217, 0.22);
+}
+
+.sidebar-footer {
+    padding-top: 1rem;
+    border-top: 1px solid var(--border-color);
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    text-align: center;
+}
+
+.main-content {
+    flex: 1;
+    margin-left: var(--sidebar-width);
+    padding: 1.75rem 2rem;
+    max-width: 100%;
+    overflow-x: hidden;
+}
+
+.mobile-topbar {
+    display: none;
+    background: var(--card-bg);
+    border-bottom: 1px solid var(--border-color);
+    padding: 0.85rem 1rem;
+    position: sticky;
+    top: 0;
+    z-index: 1010;
+}
+
+/* -------------------- Cards & Typography -------------------- */
+
+.page-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.page-title {
+    font-size: 1.55rem;
+    font-weight: 700;
+    margin: 0;
+    color: #111827;
+}
+
+.page-subtitle {
+    margin: 0.2rem 0 0;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+}
+
+.panel-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    padding: 1.35rem;
+    box-shadow: 0 4px 16px rgba(17, 24, 39, 0.04);
+    height: 100%;
+}
+
+.panel-title {
+    font-size: 1.02rem;
+    font-weight: 600;
+    color: #111827;
+    margin: 0;
+}
+
+.summary-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    padding: 1.25rem;
+    box-shadow: 0 4px 16px rgba(17, 24, 39, 0.04);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    height: 100%;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.summary-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(17, 24, 39, 0.07);
+}
+
+.summary-label {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    margin-bottom: 0.35rem;
+}
+
+.summary-value {
+    font-size: 1.4rem;
+    font-weight: 700;
+    margin: 0;
+    color: #111827;
+    word-break: break-word;
+}
+
+.summary-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.summary-icon svg {
+    width: 24px;
+    height: 24px;
+}
+
+.icon-green {
+    background: var(--brand-green-light);
+    color: var(--brand-green);
+}
+
+.icon-purple {
+    background: var(--brand-purple-light);
+    color: var(--brand-purple);
+}
+
+.icon-red {
+    background: var(--brand-red-light);
+    color: var(--brand-red);
+}
+
+.icon-amber {
+    background: var(--brand-amber-light);
+    color: var(--brand-amber);
+}
+
+.accent-green {
+    border-left: 4px solid var(--brand-green);
+}
+
+.accent-red {
+    border-left: 4px solid var(--brand-red);
+}
+
+.accent-purple {
+    border-left: 4px solid var(--brand-purple);
+}
+
+.accent-amber {
+    border-left: 4px solid var(--brand-amber);
+}
+
+/* -------------------- Buttons & Badges -------------------- */
+
+.btn-purple {
+    background-color: var(--brand-purple);
+    border-color: var(--brand-purple);
+    color: #ffffff;
+    font-weight: 500;
+    border-radius: 10px;
+}
+
+.btn-purple:hover {
+    background-color: var(--brand-purple-dark);
+    border-color: var(--brand-purple-dark);
+    color: #ffffff;
+}
+
+.btn-green {
+    background-color: var(--brand-green);
+    border-color: var(--brand-green);
+    color: #ffffff;
+    font-weight: 500;
+    border-radius: 10px;
+}
+
+.btn-green:hover {
+    background-color: var(--brand-green-dark);
+    border-color: var(--brand-green-dark);
+    color: #ffffff;
+}
+
+.btn-soft-purple {
+    background-color: var(--brand-purple-light);
+    color: var(--brand-purple);
+    border: none;
+    font-weight: 500;
+    border-radius: 10px;
+}
+
+.btn-soft-purple:hover {
+    background-color: #e9d5ff;
+    color: var(--brand-purple-dark);
+}
+
+.badge-income {
+    background-color: var(--brand-green-light);
+    color: var(--brand-green-dark);
+    font-weight: 600;
+    padding: 0.35em 0.7em;
+    border-radius: 999px;
+    font-size: 0.78rem;
+}
+
+.badge-expense {
+    background-color: var(--brand-purple-light);
+    color: var(--brand-purple-dark);
+    font-weight: 600;
+    padding: 0.35em 0.7em;
+    border-radius: 999px;
+    font-size: 0.78rem;
+}
+
+.badge-category {
+    background-color: #f3f4f6;
+    color: #374151;
+    font-weight: 500;
+    padding: 0.35em 0.65em;
+    border-radius: 8px;
+    font-size: 0.8rem;
+}
+
+.amount-income {
+    color: var(--brand-green-dark);
+    font-weight: 600;
+}
+
+.amount-expense {
+    color: var(--brand-red);
+    font-weight: 600;
+}
+
+/* -------------------- Charts -------------------- */
+
+.chart-container {
+    position: relative;
+    height: 290px;
+    width: 100%;
+}
+
+.chart-container-pie {
+    position: relative;
+    height: 280px;
+    width: 100%;
+}
+
+.chart-empty {
+    position: absolute;
+    inset: 0;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    color: var(--text-muted);
+    padding: 1rem;
+}
+
+/* -------------------- Progress Bar & Forms -------------------- */
+
+.budget-progress {
+    height: 14px;
+    border-radius: 999px;
+    background-color: #e5e7eb;
+    overflow: hidden;
+}
+
+.progress-purple {
+    background: linear-gradient(90deg, var(--brand-purple), #8b5cf6);
+}
+
+.progress-green {
+    background: linear-gradient(90deg, var(--brand-green), #22c55e);
+}
+
+.progress-amber {
+    background: linear-gradient(90deg, #f59e0b, #d97706);
+}
+
+.progress-red {
+    background: linear-gradient(90deg, #ef4444, #dc2626);
+}
+
+.form-card {
+    max-width: 720px;
+}
+
+.form-label {
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: #374151;
+}
+
+.form-control,
+.form-select {
+    border-radius: 10px;
+    border-color: #d1d5db;
+    padding: 0.6rem 0.85rem;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--brand-purple);
+    box-shadow: 0 0 0 0.2rem rgba(109, 40, 217, 0.15);
+}
+
+/* -------------------- Tables -------------------- */
+
+.table thead th {
+    background-color: #f9fafb;
+    color: #4b5563;
+    font-size: 0.82rem;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    border-bottom: 1px solid var(--border-color);
+    white-space: nowrap;
+}
+
+.table tbody td {
+    vertical-align: middle;
+    font-size: 0.93rem;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 2.25rem 1rem;
+    color: var(--text-muted);
+}
+
+/* -------------------- Responsive -------------------- */
+
+@media (max-width: 991.98px) {
+    .sidebar {
+        display: none;
+    }
+
+    .mobile-topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .main-content {
+        margin-left: 0;
+        padding: 1.25rem 1rem;
+    }
+
+    .summary-value {
+        font-size: 1.2rem;
+    }
+}

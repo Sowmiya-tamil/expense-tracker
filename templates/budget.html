@@ -1,0 +1,189 @@
+{% extends "base.html" %}
+{% block title %}Budget Settings{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Monthly Budget Settings</h1>
+        <p class="page-subtitle">Set a monthly spending limit and track warnings in INR (₹)</p>
+    </div>
+    <a href="{{ url_for('dashboard', month=selected_month) }}" class="btn btn-soft-purple px-3">View Dashboard</a>
+</div>
+
+<div class="row g-4">
+    <!-- Set Budget Form -->
+    <div class="col-12 col-lg-5">
+        <div class="panel-card">
+            <h2 class="panel-title mb-3">Set or Update Budget</h2>
+            <form method="POST" action="{{ url_for('budget') }}">
+                <div class="mb-3">
+                    <label for="month" class="form-label">Select Month <span class="text-danger">*</span></label>
+                    <input
+                        type="month"
+                        class="form-control"
+                        id="month"
+                        name="month"
+                        value="{{ selected_month }}"
+                        required>
+                </div>
+
+                <div class="mb-3">
+                    <label for="amount" class="form-label">Monthly Budget Amount (₹) <span class="text-danger">*</span></label>
+                    <input
+                        type="number"
+                        class="form-control"
+                        id="amount"
+                        name="amount"
+                        step="0.01"
+                        min="0.01"
+                        placeholder="e.g., 15000"
+                        value="{{ '%.2f' % budget_info.budget if budget_info.has_budget else '' }}"
+                        required>
+                </div>
+
+                <button type="submit" class="btn btn-purple w-100 py-2">Save Monthly Budget</button>
+            </form>
+
+            <hr class="my-4">
+            <div class="small text-muted">
+                <strong>Budget Alert Rules:</strong>
+                <ul class="mt-2 mb-0 ps-3">
+                    <li>Below 80%: On track (green bar).</li>
+                    <li>80% to 100%: Warning alert (amber bar).</li>
+                    <li>Above 100%: Budget exceeded alert (red bar).</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Budget Progress Display -->
+    <div class="col-12 col-lg-7">
+        <div class="panel-card">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <h2 class="panel-title">Progress for {{ budget_info.month_label }}</h2>
+                <form method="GET" action="{{ url_for('budget') }}" class="d-flex gap-2">
+                    <input type="month" class="form-control form-control-sm" name="month" value="{{ selected_month }}">
+                    <button type="submit" class="btn btn-soft-purple btn-sm">View</button>
+                </form>
+            </div>
+
+            {% if budget_info.has_budget %}
+                {% if budget_info.status == 'exceeded' %}
+                    <div class="alert alert-danger rounded-3">
+                        <strong>Budget Exceeded!</strong> Your expenses ({{ budget_info.spent | inr }}) have crossed your limit of {{ budget_info.budget | inr }}.
+                    </div>
+                {% elif budget_info.status == 'warning' %}
+                    <div class="alert alert-warning rounded-3">
+                        <strong>Warning:</strong> You have reached {{ budget_info.percentage }}% of your monthly budget!
+                    </div>
+                {% else %}
+                    <div class="alert alert-success rounded-3">
+                        You are within your monthly budget. Keep it up!
+                    </div>
+                {% endif %}
+
+                <div class="mb-2 d-flex justify-content-between small fw-semibold">
+                    <span>Budget Used</span>
+                    <span>{{ budget_info.percentage }}%</span>
+                </div>
+                <div class="progress budget-progress mb-4">
+                    <div
+                        class="progress-bar {% if budget_info.status == 'exceeded' %}progress-red{% elif budget_info.status == 'warning' %}progress-amber{% else %}progress-green{% endif %}"
+                        role="progressbar"
+                        style="width: {{ budget_info.bar_width }}%;"
+                        aria-valuenow="{{ budget_info.percentage }}"
+                        aria-valuemin="0"
+                        aria-valuemax="100">
+                    </div>
+                </div>
+
+                <div class="row g-3">
+                    <div class="col-6">
+                        <div class="p-3 rounded-3 bg-light">
+                            <div class="text-muted small">Monthly Budget</div>
+                            <div class="fs-5 fw-bold">{{ budget_info.budget | inr }}</div>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="p-3 rounded-3 bg-light">
+                            <div class="text-muted small">Amount Spent</div>
+                            <div class="fs-5 fw-bold text-danger">{{ budget_info.spent | inr }}</div>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="p-3 rounded-3 bg-light">
+                            <div class="text-muted small">Remaining Budget</div>
+                            <div class="fs-5 fw-bold {% if budget_info.remaining < 0 %}text-danger{% else %}text-success{% endif %}">
+                                {{ budget_info.remaining | inr }}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="p-3 rounded-3 bg-light">
+                            <div class="text-muted small">Percentage Used</div>
+                            <div class="fs-5 fw-bold">{{ budget_info.percentage }}%</div>
+                        </div>
+                    </div>
+                </div>
+            {% else %}
+                <div class="empty-state">
+                    <p class="fw-semibold mb-1">No budget saved for {{ budget_info.month_label }}</p>
+                    <p class="small mb-2">Expenses recorded this month: <strong>{{ budget_info.spent | inr }}</strong></p>
+                    <p class="small mb-0">Use the form on the left to set your spending limit.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- All Saved Monthly Budgets -->
+    <div class="col-12">
+        <div class="panel-card">
+            <h2 class="panel-title mb-3">Saved Monthly Budgets</h2>
+            {% if saved_budgets %}
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th>Month</th>
+                                <th class="text-end">Budget</th>
+                                <th class="text-end">Spent</th>
+                                <th class="text-end">Remaining</th>
+                                <th class="text-end">Used</th>
+                                <th>Status</th>
+                                <th class="text-end">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in saved_budgets %}
+                                <tr>
+                                    <td class="fw-semibold">{{ item.month_label }}</td>
+                                    <td class="text-end">{{ item.budget | inr }}</td>
+                                    <td class="text-end text-danger">{{ item.spent | inr }}</td>
+                                    <td class="text-end {% if item.remaining < 0 %}text-danger{% else %}text-success{% endif %}">
+                                        {{ item.remaining | inr }}
+                                    </td>
+                                    <td class="text-end">{{ item.percentage }}%</td>
+                                    <td>
+                                        {% if item.status == 'exceeded' %}
+                                            <span class="badge bg-danger">Exceeded</span>
+                                        {% elif item.status == 'warning' %}
+                                            <span class="badge bg-warning text-dark">Warning</span>
+                                        {% else %}
+                                            <span class="badge bg-success">On Track</span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="text-end">
+                                        <a href="{{ url_for('budget', month=item.month) }}" class="btn btn-sm btn-soft-purple">Edit</a>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p class="text-muted mb-0">No monthly budgets saved yet.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
