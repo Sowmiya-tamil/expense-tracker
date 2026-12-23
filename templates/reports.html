@@ -7,66 +7,100 @@
 <div class="page-header">
     <div>
         <h1 class="page-title">Monthly Reports</h1>
-        <p class="page-subtitle">Detailed financial summary for {{ selected_month | month_full }}</p>
+        <p class="page-subtitle">Detailed financial summary for <strong>{{ selected_month | month_full }}</strong></p>
     </div>
 
-    <form method="GET" action="{{ url_for('reports') }}" class="d-flex align-items-center gap-2">
-        <label for="reportMonth" class="form-label mb-0 small text-muted">Month:</label>
+    <form method="GET" action="{{ url_for('reports') }}" class="d-flex align-items-center gap-2 bg-white px-3 py-2 border" style="border-radius: 12px; border-color: var(--lav-border) !important; box-shadow: var(--shadow-sm);">
+        <label for="reportMonth" class="form-label mb-0 small text-lav-muted">Month</label>
         <input type="month" id="reportMonth" name="month" class="form-control form-control-sm" value="{{ selected_month }}">
-        <button type="submit" class="btn btn-purple btn-sm px-3">Load</button>
+        <button type="submit" class="btn btn-lavender btn-sm px-3">Load</button>
     </form>
 </div>
 
 <!-- Monthly Summary Cards -->
-<div class="row g-3 mb-4">
+<div class="row g-3 g-lg-4 mb-4">
     <div class="col-12 col-sm-6 col-xl-3">
-        <div class="summary-card accent-green">
+        <div class="summary-card">
             <div>
                 <div class="summary-label">Monthly Income</div>
-                <div class="summary-value text-success">{{ monthly_income | inr }}</div>
+                <div class="summary-value text-lav-success">{{ monthly_income | inr }}</div>
+            </div>
+            <div class="summary-icon icon-success">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 19V5M5 12l7-7 7 7"></path>
+                </svg>
             </div>
         </div>
     </div>
 
     <div class="col-12 col-sm-6 col-xl-3">
-        <div class="summary-card accent-red">
+        <div class="summary-card">
             <div>
                 <div class="summary-label">Monthly Expenses</div>
-                <div class="summary-value text-danger">{{ monthly_expenses | inr }}</div>
+                <div class="summary-value text-lav-danger">{{ monthly_expenses | inr }}</div>
+            </div>
+            <div class="summary-icon icon-danger">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 5v14M19 12l-7 7-7-7"></path>
+                </svg>
             </div>
         </div>
     </div>
 
     <div class="col-12 col-sm-6 col-xl-3">
-        <div class="summary-card accent-purple">
+        <div class="summary-card">
             <div>
                 <div class="summary-label">Net Savings</div>
-                <div class="summary-value {% if monthly_savings < 0 %}text-danger{% else %}text-dark{% endif %}">
+                <div class="summary-value {% if monthly_savings < 0 %}text-lav-danger{% endif %}">
                     {{ monthly_savings | inr }}
                 </div>
             </div>
+            <div class="summary-icon icon-lavender">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="2" y="6" width="20" height="12" rx="2.5"></rect>
+                    <circle cx="12" cy="12" r="2.2"></circle>
+                </svg>
+            </div>
         </div>
     </div>
 
     <div class="col-12 col-sm-6 col-xl-3">
-        <div class="summary-card accent-amber">
+        <div class="summary-card">
             <div>
                 <div class="summary-label">Transactions</div>
                 <div class="summary-value">{{ monthly_transactions | length }}</div>
+            </div>
+            <div class="summary-icon icon-secondary">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M8 6h13M8 12h13M8 18h13"></path>
+                    <path d="M3 6h.01M3 12h.01M3 18h.01"></path>
+                </svg>
             </div>
         </div>
     </div>
 </div>
 
-<!-- Charts Section -->
+<!-- Doughnut & Category Breakdown -->
 <div class="row g-4 mb-4">
     <div class="col-12 col-lg-5">
         <div class="panel-card">
-            <h2 class="panel-title mb-3">Category Expenses ({{ selected_month | month_label }})</h2>
+            <div class="panel-header">
+                <div>
+                    <h2 class="panel-title">Category Expenses ({{ selected_month | month_label }})</h2>
+                    <p class="panel-subtitle">Selected month distribution</p>
+                </div>
+                <span class="badge-chart-tag">Doughnut</span>
+            </div>
             <div class="chart-container-pie">
                 <canvas id="categoryPieChart"></canvas>
                 <div id="pieEmptyState" class="chart-empty">
-                    <p class="fw-semibold mb-1">No expenses in {{ selected_month | month_full }}</p>
+                    <div class="chart-empty-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21.21 15.89A10 10 0 1 1 8 2.83"></path>
+                            <path d="M22 12A10 10 0 0 0 12 2v10z"></path>
+                        </svg>
+                    </div>
+                    <p class="fw-semibold mb-1" style="color: var(--lav-text);">No expenses in {{ selected_month | month_full }}</p>
                     <small>Add an expense for this month to view the chart.</small>
                 </div>
             </div>
@@ -75,10 +109,15 @@
 
     <div class="col-12 col-lg-7">
         <div class="panel-card">
-            <h2 class="panel-title mb-3">Category Breakdown Table</h2>
+            <div class="panel-header">
+                <div>
+                    <h2 class="panel-title">Category Breakdown Table</h2>
+                    <p class="panel-subtitle">Exact INR totals and share percentage</p>
+                </div>
+            </div>
             {% if category_breakdown %}
                 <div class="table-responsive">
-                    <table class="table table-hover mb-0">
+                    <table class="table table-hover">
                         <thead>
                             <tr>
                                 <th>Category</th>
@@ -91,7 +130,7 @@
                                 <tr>
                                     <td><span class="badge-category">{{ item.category }}</span></td>
                                     <td class="text-end amount-expense">{{ item.total | inr }}</td>
-                                    <td class="text-end">{{ item.percentage }}%</td>
+                                    <td class="text-end tabular-nums fw-semibold text-lav-primary">{{ item.percentage }}%</td>
                                 </tr>
                             {% endfor %}
                         </tbody>
@@ -110,11 +149,22 @@
 <div class="row g-4 mb-4">
     <div class="col-12 col-lg-6">
         <div class="panel-card">
-            <h2 class="panel-title mb-3">Monthly Income vs Expense</h2>
+            <div class="panel-header">
+                <div>
+                    <h2 class="panel-title">Monthly Income vs Expense</h2>
+                    <p class="panel-subtitle">Comparison across all recorded months</p>
+                </div>
+                <span class="badge-chart-tag">Bar Chart</span>
+            </div>
             <div class="chart-container">
                 <canvas id="incomeExpenseBarChart"></canvas>
                 <div id="barEmptyState" class="chart-empty">
-                    <p class="fw-semibold mb-1">No data available yet</p>
+                    <div class="chart-empty-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M18 20V10M12 20V4M6 20v-6"></path>
+                        </svg>
+                    </div>
+                    <p class="fw-semibold mb-1" style="color: var(--lav-text);">No data available yet</p>
                     <small>Add transactions to compare months.</small>
                 </div>
             </div>
@@ -123,11 +173,23 @@
 
     <div class="col-12 col-lg-6">
         <div class="panel-card">
-            <h2 class="panel-title mb-3">Monthly Expense Trend</h2>
+            <div class="panel-header">
+                <div>
+                    <h2 class="panel-title">Monthly Expense Trend</h2>
+                    <p class="panel-subtitle">Spending trajectory over time</p>
+                </div>
+                <span class="badge-chart-tag">Line Chart</span>
+            </div>
             <div class="chart-container">
                 <canvas id="expenseTrendLineChart"></canvas>
                 <div id="lineEmptyState" class="chart-empty">
-                    <p class="fw-semibold mb-1">No trend data yet</p>
+                    <div class="chart-empty-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M3 3v18h18"></path>
+                            <path d="M7 14l4-4 4 3 5-6"></path>
+                        </svg>
+                    </div>
+                    <p class="fw-semibold mb-1" style="color: var(--lav-text);">No trend data yet</p>
                     <small>Add expenses across months to view the trend line.</small>
                 </div>
             </div>
@@ -137,14 +199,17 @@
 
 <!-- Monthly Transactions List -->
 <div class="panel-card">
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <h2 class="panel-title">Transactions in {{ selected_month | month_full }}</h2>
-        <a href="{{ url_for('transactions', month=selected_month) }}" class="btn btn-soft-purple btn-sm">Open in History</a>
+    <div class="panel-header">
+        <div>
+            <h2 class="panel-title">Transactions in {{ selected_month | month_full }}</h2>
+            <p class="panel-subtitle">All income and expenses recorded during this month</p>
+        </div>
+        <a href="{{ url_for('transactions', month=selected_month) }}" class="btn btn-soft-lavender btn-sm px-3">Open in History</a>
     </div>
 
     {% if monthly_transactions %}
         <div class="table-responsive">
-            <table class="table table-hover mb-0">
+            <table class="table table-hover">
                 <thead>
                     <tr>
                         <th>Title</th>
@@ -158,7 +223,7 @@
                 <tbody>
                     {% for txn in monthly_transactions %}
                         <tr>
-                            <td class="fw-medium">{{ txn.title }}</td>
+                            <td class="fw-semibold">{{ txn.title }}</td>
                             <td>
                                 {% if txn.type == 'income' %}
                                     <span class="badge-income">Income</span>
@@ -167,8 +232,8 @@
                                 {% endif %}
                             </td>
                             <td><span class="badge-category">{{ txn.category }}</span></td>
-                            <td class="text-muted">{{ txn.payment_method if txn.payment_method else '—' }}</td>
-                            <td class="text-muted">{{ txn.date }}</td>
+                            <td class="text-lav-muted">{{ txn.payment_method if txn.payment_method else '—' }}</td>
+                            <td class="text-lav-muted tabular-nums">{{ txn.date }}</td>
                             <td class="text-end {% if txn.type == 'income' %}amount-income{% else %}amount-expense{% endif %}">
                                 {% if txn.type == 'income' %}+{% else %}-{% endif %}{{ txn.amount | inr }}
                             </td>

@@ -8,13 +8,30 @@
         <p class="page-subtitle">Search, filter, edit, or delete your income and expense records</p>
     </div>
     <div class="d-flex flex-wrap gap-2">
-        <a href="{{ url_for('add_income') }}" class="btn btn-green px-3">+ Add Income</a>
-        <a href="{{ url_for('add_expense') }}" class="btn btn-purple px-3">+ Add Expense</a>
+        <a href="{{ url_for('add_income') }}" class="btn btn-lav-success btn-with-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+                <path d="M12 5v14M5 12h14"></path>
+            </svg>
+            Add Income
+        </a>
+        <a href="{{ url_for('add_expense') }}" class="btn btn-lavender btn-with-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+                <path d="M5 12h14"></path>
+            </svg>
+            Add Expense
+        </a>
     </div>
 </div>
 
 <!-- Search & Filters -->
 <div class="panel-card mb-4">
+    <div class="panel-header mb-3">
+        <div>
+            <h2 class="panel-title">Search &amp; Filter</h2>
+            <p class="panel-subtitle">Narrow down your records by title, type, category, month, or date</p>
+        </div>
+    </div>
+
     <form method="GET" action="{{ url_for('transactions') }}">
         <div class="row g-3 align-items-end">
             <div class="col-12 col-md-4 col-lg-3">
@@ -65,18 +82,19 @@
             </div>
 
             <div class="col-12 col-md-4 col-lg-1 d-grid">
-                <button type="submit" class="btn btn-purple">Filter</button>
+                <button type="submit" class="btn btn-lavender">Filter</button>
             </div>
         </div>
 
         {% if search or txn_type or category or month or date %}
-            <div class="mt-3 d-flex flex-wrap justify-content-between align-items-center gap-2 pt-2 border-top">
-                <div class="small text-muted">
-                    Showing <strong>{{ transactions | length }}</strong> matching record(s) —
-                    Income: <strong class="text-success">{{ filtered_income | inr }}</strong> |
-                    Expense: <strong class="text-danger">{{ filtered_expense | inr }}</strong>
+            <div class="filter-summary">
+                <div>
+                    Showing <strong style="color: var(--lav-text);">{{ transactions | length }}</strong> matching record(s) —
+                    Income: <strong class="text-lav-success tabular-nums">{{ filtered_income | inr }}</strong>
+                    <span class="mx-1">•</span>
+                    Expense: <strong class="text-lav-danger tabular-nums">{{ filtered_expense | inr }}</strong>
                 </div>
-                <a href="{{ url_for('transactions') }}" class="btn btn-outline-secondary btn-sm">Clear Filters</a>
+                <a href="{{ url_for('transactions') }}" class="btn btn-outline-lavender btn-sm">Clear Filters</a>
             </div>
         {% endif %}
     </form>
@@ -84,9 +102,16 @@
 
 <!-- Transactions Table -->
 <div class="panel-card">
+    <div class="panel-header">
+        <div>
+            <h2 class="panel-title">All Entries</h2>
+            <p class="panel-subtitle">Ordered newest first • {{ transactions | length }} record(s)</p>
+        </div>
+    </div>
+
     {% if transactions %}
         <div class="table-responsive">
-            <table class="table table-hover mb-0">
+            <table class="table table-hover">
                 <thead>
                     <tr>
                         <th>Title</th>
@@ -104,7 +129,7 @@
                             <td>
                                 <div class="fw-semibold">{{ txn.title }}</div>
                                 {% if txn.description %}
-                                    <small class="text-muted">{{ txn.description }}</small>
+                                    <small class="text-lav-muted">{{ txn.description }}</small>
                                 {% endif %}
                             </td>
                             <td>
@@ -118,13 +143,13 @@
                             <td class="text-end {% if txn.type == 'income' %}amount-income{% else %}amount-expense{% endif %}">
                                 {% if txn.type == 'income' %}+{% else %}-{% endif %}{{ txn.amount | inr }}
                             </td>
-                            <td class="text-muted">{{ txn.payment_method if txn.payment_method else '—' }}</td>
-                            <td class="text-muted">{{ txn.date }}</td>
+                            <td class="text-lav-muted">{{ txn.payment_method if txn.payment_method else '—' }}</td>
+                            <td class="text-lav-muted tabular-nums">{{ txn.date }}</td>
                             <td class="text-end">
                                 <div class="d-inline-flex gap-1">
-                                    <a href="{{ url_for('edit_transaction', transaction_id=txn.id) }}" class="btn btn-sm btn-soft-purple">Edit</a>
+                                    <a href="{{ url_for('edit_transaction', transaction_id=txn.id) }}" class="btn btn-sm btn-soft-lavender">Edit</a>
                                     <form method="POST" action="{{ url_for('delete_transaction', transaction_id=txn.id) }}" data-title="{{ txn.title }}" onsubmit="return confirmDelete(this.dataset.title);">
-                                        <button type="submit" class="btn btn-sm btn-outline-danger" style="border-radius: 8px;">Delete</button>
+                                        <button type="submit" class="btn btn-sm btn-soft-danger">Delete</button>
                                     </form>
                                 </div>
                             </td>
@@ -135,15 +160,21 @@
         </div>
     {% else %}
         <div class="empty-state">
-            <p class="fw-semibold mb-1">No transactions found</p>
+            <div class="empty-state-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="11" cy="11" r="7"></circle>
+                    <path d="M21 21l-4.35-4.35"></path>
+                </svg>
+            </div>
+            <div class="empty-state-title">No transactions found</div>
             {% if search or txn_type or category or month or date %}
-                <p class="small mb-3">Try changing or clearing your search filters.</p>
-                <a href="{{ url_for('transactions') }}" class="btn btn-soft-purple btn-sm">Clear Filters</a>
+                <p class="small mb-3">Try adjusting or clearing your search filters.</p>
+                <a href="{{ url_for('transactions') }}" class="btn btn-soft-lavender btn-sm">Clear Filters</a>
             {% else %}
                 <p class="small mb-3">Your history is empty. Add your first income or expense to get started.</p>
-                <div class="d-flex justify-content-center gap-2">
-                    <a href="{{ url_for('add_income') }}" class="btn btn-green btn-sm">Add Income</a>
-                    <a href="{{ url_for('add_expense') }}" class="btn btn-purple btn-sm">Add Expense</a>
+                <div class="d-flex justify-content-center flex-wrap gap-2">
+                    <a href="{{ url_for('add_income') }}" class="btn btn-lav-success btn-sm">Add Income</a>
+                    <a href="{{ url_for('add_expense') }}" class="btn btn-lavender btn-sm">Add Expense</a>
                 </div>
             {% endif %}
         </div>

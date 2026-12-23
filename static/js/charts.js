@@ -1,4 +1,4 @@
-// Chart.js helper functions for Personal Expense Tracker - India
+// Chart.js & UI helper functions for Personal Expense Tracker - India (Lavender Edition)
 
 // Format numbers in Indian Rupee format for chart axes and tooltips
 function formatINR(value) {
@@ -24,17 +24,28 @@ function toggleEmptyState(canvasId, emptyId, hasData) {
     }
 }
 
-// Palette matching the green and purple theme
-const PIE_COLORS = [
-    "#7c3aed",
-    "#16a34a",
-    "#a855f7",
-    "#22c55e",
-    "#6366f1",
-    "#10b981",
-    "#ec4899",
-    "#f59e0b",
-    "#06b6d4",
+// Soft Lavender Theme palette for Chart.js
+const LAVENDER_THEME = {
+    primary: "#9575CD",
+    secondary: "#B39DDB",
+    light: "#EDE7F6",
+    text: "#35264A",
+    muted: "#827A91",
+    success: "#66BB9A",
+    danger: "#E57373",
+    grid: "#EFEAF7",
+};
+
+const DOUGHNUT_COLORS = [
+    "#9575CD",
+    "#66BB9A",
+    "#B39DDB",
+    "#E57373",
+    "#7E57C2",
+    "#90CAF9",
+    "#F4B183",
+    "#CE93D8",
+    "#80CBC4",
 ];
 
 // Fetch chart data from Flask (/api/chart-data) and draw all three charts
@@ -53,7 +64,7 @@ async function loadExpenseCharts(month = "") {
     }
 }
 
-// 1. Pie Chart: Category-wise expense distribution
+// 1. Doughnut Chart: Category-wise expense distribution
 function drawCategoryPieChart(pieData) {
     const canvas = document.getElementById("categoryPieChart");
     if (!canvas) return;
@@ -63,33 +74,49 @@ function drawCategoryPieChart(pieData) {
     if (!hasData) return;
 
     new Chart(canvas, {
-        type: "pie",
+        type: "doughnut",
         data: {
             labels: pieData.labels,
             datasets: [
                 {
                     data: pieData.values,
-                    backgroundColor: PIE_COLORS.slice(0, pieData.labels.length),
-                    borderColor: "#ffffff",
-                    borderWidth: 2,
+                    backgroundColor: DOUGHNUT_COLORS.slice(0, pieData.labels.length),
+                    borderColor: "#FFFFFF",
+                    borderWidth: 3,
+                    hoverOffset: 8,
                 },
             ],
         },
         options: {
             responsive: true,
             maintainAspectRatio: false,
+            cutout: "62%",
             plugins: {
                 legend: {
                     position: "bottom",
                     labels: {
-                        boxWidth: 12,
-                        padding: 12,
+                        color: LAVENDER_THEME.text,
+                        usePointStyle: true,
+                        pointStyle: "circle",
+                        boxWidth: 10,
+                        padding: 14,
+                        font: {
+                            size: 12,
+                            weight: "500",
+                        },
                     },
                 },
                 tooltip: {
+                    backgroundColor: LAVENDER_THEME.text,
+                    titleColor: "#FFFFFF",
+                    bodyColor: "#F8F6FC",
+                    padding: 10,
+                    cornerRadius: 10,
                     callbacks: {
                         label: function (context) {
-                            return ` ${context.label}: ${formatINR(context.raw)}`;
+                            const total = context.dataset.data.reduce((sum, v) => sum + Number(v), 0);
+                            const pct = total > 0 ? ((Number(context.raw) / total) * 100).toFixed(1) : "0.0";
+                            return ` ${context.label}: ${formatINR(context.raw)} (${pct}%)`;
                         },
                     },
                 },
@@ -115,16 +142,20 @@ function drawIncomeExpenseBarChart(barData) {
                 {
                     label: "Income",
                     data: barData.income,
-                    backgroundColor: "#16a34a",
-                    borderRadius: 6,
-                    maxBarThickness: 42,
+                    backgroundColor: LAVENDER_THEME.success,
+                    hoverBackgroundColor: "#4FA986",
+                    borderRadius: 8,
+                    borderSkipped: false,
+                    maxBarThickness: 38,
                 },
                 {
                     label: "Expenses",
                     data: barData.expenses,
-                    backgroundColor: "#7c3aed",
-                    borderRadius: 6,
-                    maxBarThickness: 42,
+                    backgroundColor: LAVENDER_THEME.primary,
+                    hoverBackgroundColor: "#7E57C2",
+                    borderRadius: 8,
+                    borderSkipped: false,
+                    maxBarThickness: 38,
                 },
             ],
         },
@@ -132,9 +163,26 @@ function drawIncomeExpenseBarChart(barData) {
             responsive: true,
             maintainAspectRatio: false,
             scales: {
+                x: {
+                    grid: {
+                        display: false,
+                    },
+                    ticks: {
+                        color: LAVENDER_THEME.muted,
+                        font: { size: 12 },
+                    },
+                },
                 y: {
                     beginAtZero: true,
+                    grid: {
+                        color: LAVENDER_THEME.grid,
+                    },
+                    border: {
+                        display: false,
+                    },
                     ticks: {
+                        color: LAVENDER_THEME.muted,
+                        font: { size: 12 },
                         callback: function (value) {
                             return "₹" + Number(value).toLocaleString("en-IN");
                         },
@@ -144,8 +192,25 @@ function drawIncomeExpenseBarChart(barData) {
             plugins: {
                 legend: {
                     position: "top",
+                    align: "end",
+                    labels: {
+                        color: LAVENDER_THEME.text,
+                        usePointStyle: true,
+                        pointStyle: "circle",
+                        boxWidth: 9,
+                        padding: 16,
+                        font: {
+                            size: 12,
+                            weight: "500",
+                        },
+                    },
                 },
                 tooltip: {
+                    backgroundColor: LAVENDER_THEME.text,
+                    titleColor: "#FFFFFF",
+                    bodyColor: "#F8F6FC",
+                    padding: 10,
+                    cornerRadius: 10,
                     callbacks: {
                         label: function (context) {
                             return ` ${context.dataset.label}: ${formatINR(context.raw)}`;
@@ -174,15 +239,16 @@ function drawExpenseTrendLineChart(lineData) {
                 {
                     label: "Monthly Expenses",
                     data: lineData.expenses,
-                    borderColor: "#7c3aed",
-                    backgroundColor: "rgba(124, 58, 237, 0.14)",
+                    borderColor: LAVENDER_THEME.primary,
+                    backgroundColor: "rgba(149, 117, 205, 0.14)",
                     borderWidth: 3,
-                    pointBackgroundColor: "#16a34a",
-                    pointBorderColor: "#ffffff",
-                    pointBorderWidth: 2,
+                    pointBackgroundColor: "#FFFFFF",
+                    pointBorderColor: LAVENDER_THEME.primary,
+                    pointBorderWidth: 3,
                     pointRadius: 5,
+                    pointHoverRadius: 7,
                     fill: true,
-                    tension: 0.3,
+                    tension: 0.35,
                 },
             ],
         },
@@ -190,9 +256,26 @@ function drawExpenseTrendLineChart(lineData) {
             responsive: true,
             maintainAspectRatio: false,
             scales: {
+                x: {
+                    grid: {
+                        display: false,
+                    },
+                    ticks: {
+                        color: LAVENDER_THEME.muted,
+                        font: { size: 12 },
+                    },
+                },
                 y: {
                     beginAtZero: true,
+                    grid: {
+                        color: LAVENDER_THEME.grid,
+                    },
+                    border: {
+                        display: false,
+                    },
                     ticks: {
+                        color: LAVENDER_THEME.muted,
+                        font: { size: 12 },
                         callback: function (value) {
                             return "₹" + Number(value).toLocaleString("en-IN");
                         },
@@ -202,8 +285,25 @@ function drawExpenseTrendLineChart(lineData) {
             plugins: {
                 legend: {
                     position: "top",
+                    align: "end",
+                    labels: {
+                        color: LAVENDER_THEME.text,
+                        usePointStyle: true,
+                        pointStyle: "circle",
+                        boxWidth: 9,
+                        padding: 16,
+                        font: {
+                            size: 12,
+                            weight: "500",
+                        },
+                    },
                 },
                 tooltip: {
+                    backgroundColor: LAVENDER_THEME.text,
+                    titleColor: "#FFFFFF",
+                    bodyColor: "#F8F6FC",
+                    padding: 10,
+                    cornerRadius: 10,
                     callbacks: {
                         label: function (context) {
                             return ` Expenses: ${formatINR(context.raw)}`;
@@ -215,8 +315,27 @@ function drawExpenseTrendLineChart(lineData) {
     });
 }
 
-// Automatically initialize charts if the page defines a chart-data month container
+// Show today's date in the top navigation bar (visual enhancement only)
+function displayCurrentDate() {
+    const dateEls = document.querySelectorAll(".js-current-date");
+    if (!dateEls.length) return;
+
+    const today = new Date();
+    const formatted = today.toLocaleDateString("en-IN", {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+    });
+    dateEls.forEach((el) => {
+        el.textContent = formatted;
+    });
+}
+
+// Automatically initialize date and charts on page load
 document.addEventListener("DOMContentLoaded", function () {
+    displayCurrentDate();
+
     const chartWrapper = document.getElementById("chartsPageMeta");
     if (chartWrapper) {
         const selectedMonth = chartWrapper.getAttribute("data-month") || "";

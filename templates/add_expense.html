@@ -7,14 +7,26 @@
         <h1 class="page-title">Add Expense</h1>
         <p class="page-subtitle">Track daily spending across categories and payment methods in INR (₹)</p>
     </div>
-    <a href="{{ url_for('transactions') }}" class="btn btn-soft-purple px-3">View Transactions</a>
+    <a href="{{ url_for('transactions') }}" class="btn btn-soft-lavender px-3">View Transactions</a>
 </div>
 
 <div class="panel-card form-card">
+    <div class="form-card-header">
+        <div class="summary-icon icon-lavender">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 5v14M19 12l-7 7-7-7"></path>
+            </svg>
+        </div>
+        <div>
+            <h2 class="panel-title">Expense Details</h2>
+            <p class="panel-subtitle">Fields marked with <span class="text-lav-danger">*</span> are required</p>
+        </div>
+    </div>
+
     <form method="POST" action="{{ url_for('add_expense') }}">
         <div class="row g-3">
             <div class="col-12">
-                <label for="title" class="form-label">Expense Title <span class="text-danger">*</span></label>
+                <label for="title" class="form-label">Expense Title <span class="text-lav-danger">*</span></label>
                 <input
                     type="text"
                     class="form-control"
@@ -26,10 +38,10 @@
             </div>
 
             <div class="col-12 col-md-6">
-                <label for="amount" class="form-label">Amount (₹) <span class="text-danger">*</span></label>
+                <label for="amount" class="form-label">Amount (₹) <span class="text-lav-danger">*</span></label>
                 <input
                     type="number"
-                    class="form-control"
+                    class="form-control tabular-nums"
                     id="amount"
                     name="amount"
                     step="0.01"
@@ -40,7 +52,7 @@
             </div>
 
             <div class="col-12 col-md-6">
-                <label for="category" class="form-label">Expense Category <span class="text-danger">*</span></label>
+                <label for="category" class="form-label">Expense Category <span class="text-lav-danger">*</span></label>
                 <select class="form-select" id="category" name="category" required>
                     <option value="">-- Select Category --</option>
                     {% for cat in categories %}
@@ -50,7 +62,7 @@
             </div>
 
             <div class="col-12 col-md-6">
-                <label for="date" class="form-label">Date <span class="text-danger">*</span></label>
+                <label for="date" class="form-label">Date <span class="text-lav-danger">*</span></label>
                 <input
                     type="date"
                     class="form-control"
@@ -61,7 +73,7 @@
             </div>
 
             <div class="col-12 col-md-6">
-                <label for="payment_method" class="form-label">Payment Method <span class="text-danger">*</span></label>
+                <label for="payment_method" class="form-label">Payment Method <span class="text-lav-danger">*</span></label>
                 <select class="form-select" id="payment_method" name="payment_method" required>
                     <option value="">-- Select Payment Method --</option>
                     {% for method in payment_methods %}
@@ -81,8 +93,8 @@
             </div>
 
             <div class="col-12 d-flex flex-wrap gap-2 pt-2">
-                <button type="submit" class="btn btn-purple px-4">Save Expense</button>
-                <a href="{{ url_for('dashboard') }}" class="btn btn-outline-secondary px-4" style="border-radius: 10px;">Cancel</a>
+                <button type="submit" class="btn btn-lavender px-4">Save Expense</button>
+                <a href="{{ url_for('dashboard') }}" class="btn btn-outline-lavender px-4">Cancel</a>
             </div>
         </div>
     </form>
